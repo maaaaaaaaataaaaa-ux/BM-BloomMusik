@@ -6,6 +6,7 @@ YDL_SC_S = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "
 YDL_SC_A = {"quiet": True, "no_warnings": True, "format": "bestaudio/best", "noplaylist": True, "socket_timeout": 15}
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "*"}
 SC, AC, META = {}, {}, {}
+HOST = "https://bm-bloommusik." + "onrender.com"
 
 def sc_search(q):
     with yt_dlp.YoutubeDL(YDL_SC_S) as y:
@@ -93,7 +94,7 @@ async def hls_proxy(req):
             s = line.strip()
             if s and not s.startswith("#"):
                 abs_u = urllib.parse.urljoin(raw_u, s)
-                lines.append(f"/proxy?u={urllib.parse.quote(abs_u, safe='')}")
+                lines.append(f"{HOST}/proxy?u={urllib.parse.quote(abs_u, safe='')}")
             else:
                 lines.append(line)
         return web.Response(text="\n".join(lines), content_type="application/vnd.apple.mpegurl", headers=CORS)
@@ -136,3 +137,4 @@ app.router.add_get("/hls", hls_proxy)
 app.router.add_get("/proxy", bin_proxy)
 app.router.add_get("/api/lyrics", lyrics)
 web.run_app(app, host="0.0.0.0", port=int(__import__("os").environ.get("PORT", 8000)))
+
