@@ -16,28 +16,40 @@
   --bg: #07070c;
   --surface: rgba(20, 20, 30, 0.85);
   --surface-solid: #12121a;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text: #f2f2fa;
-  --text-dim: #9a9ab4;
-  --muted: #63637c;
-  --accent: #4fc3ff;
-  --accent-2: #a8e0ff;
-  --accent-glow: rgba(79, 195, 255, 0.35);
-  --accent-glow-soft: rgba(79, 195, 255, 0.14);
-  --gradient-main: linear-gradient(135deg, #ffffff 0%, #4fc3ff 55%, #a8e0ff 100%);
-  --card-bg: rgba(24, 24, 36, 0.82);
-  --card-border: rgba(255, 255, 255, 0.08);
-  --radius-md: 16px;
-  --radius-sm: 12px;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-}
-[data-theme="green"] { --accent:#00ff9d; --accent-2:#7dffcc; --accent-glow:rgba(0,255,157,.28); --accent-glow-soft:rgba(0,255,157,.12); --gradient-main:linear-gradient(135deg,#fff 0%,#00ff9d 55%,#7dffcc 100%); }
-[data-theme="pink"] { --accent:#ff2da8; --accent-2:#ff8ad4; --accent-glow:rgba(255,45,168,.28); --accent-glow-soft:rgba(255,45,168,.12); --gradient-main:linear-gradient(135deg,#fff 0%,#ff2da8 55%,#ff8ad4 100%); }
-[data-theme="violet"] { --accent:#a855f7; --accent-2:#d8b4fe; --accent-glow:rgba(168,85,247,.28); --accent-glow-soft:rgba(168,85,247,.12); --gradient-main:linear-gradient(135deg,#fff 0%,#a855f7 55%,#d8b4fe 100%); }
-[data-theme="sunset"] { --accent:#ff7a45; --accent-2:#ffb088; --accent-glow:rgba(255,122,69,.28); --accent-glow-soft:rgba(255,122,69,.12); --gradient-main:linear-gradient(135deg,#fff 0%,#ff7a45 55%,#ffb088 100%); }
-[data-theme="sakura"] { --accent:#ff9ec7; --accent-2:#ffd6e8; --accent-glow:rgba(255,158,199,.3); --accent-glow-soft:rgba(255,158,199,.14); --gradient-main:linear-gradient(135deg,#fff 0%,#ff9ec7 50%,#ffd6e8 100%); }
+      --surface-hover: rgba(34, 34, 50, 0.92);
+      --text: #f5f7ff;
+      --text-dim: #9aa0b8;
+      --text-muted: #5f6580;
+      --accent: #4fc3ff;
+      --accent-2: #00e5ff;
+      --accent-glow: rgba(79, 195, 255, 0.35);
+      --accent-glow-soft: rgba(79, 195, 255, 0.14);
+      --gradient-main: linear-gradient(135deg, #4fc3ff, #00e5ff);
+      --card-border: rgba(255, 255, 255, 0.07);
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    [data-theme="green"] { --bg:#050c09; --accent:#00f5a0; --accent-2:#00d9f5; --accent-glow:rgba(0,245,160,0.35); --accent-glow-soft:rgba(0,245,160,0.14); --gradient-main:linear-gradient(135deg,#00f5a0,#00d9f5); }
+    [data-theme="sakura"] { --bg:#11080d; --accent:#ff75a0; --accent-2:#ffb7c5; --accent-glow:rgba(255,117,160,0.35); --accent-glow-soft:rgba(255,117,160,0.14); --gradient-main:linear-gradient(135deg,#ff75a0,#ffb7c5); }
+    [data-theme="space"] { --bg:#070510; --accent:#c084fc; --accent-2:#f472b6; --accent-glow:rgba(192,132,252,0.35); --accent-glow-soft:rgba(192,132,252,0.14); --gradient-main:linear-gradient(135deg,#c084fc,#f472b6); }
+    [data-theme="snow"] { --bg:#060b12; --accent:#7dd3fc; --accent-2:#e0f2fe; --accent-glow:rgba(125,211,252,0.32); --accent-glow-soft:rgba(125,211,252,0.13); --gradient-main:linear-gradient(135deg,#7dd3fc,#bae6fd); }
+    [data-theme="rain"] { --bg:#050811; --accent:#60a5fa; --accent-2:#818cf8; --accent-glow:rgba(96,165,250,0.34); --accent-glow-soft:rgba(96,165,250,0.14); --gradient-main:linear-gradient(135deg,#60a5fa,#818cf8); }
+    body, .mini-player, .tabbar, .panel-overlay, .track-item, .theme-card { transition: background-color 0.75s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.75s ease, box-shadow 0.75s ease; }
+    #weatherLayer { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; transition:opacity 0.55s ease; }
+    .w-petal { position:absolute; top:-20px; width:11px; height:7px; border-radius:10px 0 10px 0; background:linear-gradient(135deg,#ffb7c5,#ff75a0); opacity:0.78; will-change:transform; animation:petalFall linear infinite; }
+    @keyframes petalFall { 0%{transform:translate3d(0,-20px,0) rotate(0deg);} 50%{transform:translate3d(32px,50vh,0) rotate(180deg);} 100%{transform:translate3d(-14px,105vh,0) rotate(360deg);} }
+    .w-snow { position:absolute; top:-15px; border-radius:50%; background:#e0f2fe; box-shadow:0 0 6px rgba(224,242,254,0.7); will-change:transform; animation:snowFall linear infinite; }
+    @keyframes snowFall { 0%{transform:translate3d(0,-15px,0);} 50%{transform:translate3d(18px,50vh,0);} 100%{transform:translate3d(-12px,105vh,0);} }
+    .w-rain { position:absolute; top:-40px; width:1.5px; height:26px; background:linear-gradient(to bottom,transparent,#60a5fa); opacity:0.55; will-change:transform; animation:rainFall linear infinite; }
+    @keyframes rainFall { 0%{transform:translate3d(0,-40px,0) rotate(12deg);} 100%{transform:translate3d(-55px,105vh,0) rotate(12deg);} }
+    .w-star { position:absolute; border-radius:50%; background:#fff; animation:starTwinkle ease-in-out infinite; }
+    @keyframes starTwinkle { 0%,100%{opacity:0.15;transform:scale(0.8);} 50%{opacity:0.95;transform:scale(1.25);} }
+    .w-meteor { position:absolute; top:-20px; width:2px; height:55px; background:linear-gradient(to bottom,transparent,#f472b6,#fff); border-radius:2px; opacity:0; will-change:transform,opacity; animation:meteorFall linear infinite; }
+    @keyframes meteorFall { 0%{transform:translate3d(0,0,0) rotate(35deg);opacity:0;} 10%{opacity:1;} 45%{transform:translate3d(-260px,380px,0) rotate(35deg);opacity:0;} 100%{opacity:0;} }
+    .w-firefly { position:absolute; border-radius:50%; background:#00f5a0; box-shadow:0 0 8px #00f5a0; will-change:transform,opacity; animation:fireflyFloat ease-in-out infinite; }
+    @keyframes fireflyFloat { 0%,100%{transform:translate3d(0,0,0);opacity:0.15;} 50%{transform:translate3d(20px,-35px,0);opacity:0.75;} }
 
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html, body { height:100%; }
@@ -460,12 +472,12 @@ body.splash-active { overflow:hidden; }
   <div class="settings-scroll">
     <div class="settings-section-title">Внешний вид</div>
     <div class="theme-grid" id="themeGrid">
-      <button class="theme-card" data-theme="blue"><div class="theme-preview" style="background: linear-gradient(135deg, #4fc3ff, #a8e0ff);"></div><div class="theme-name">Небесный поток</div></button>
-      <button class="theme-card" data-theme="green"><div class="theme-preview" style="background: linear-gradient(135deg, #00ff9d, #7dffcc);"></div><div class="theme-name">Изумрудный лес</div></button>
-      <button class="theme-card" data-theme="pink"><div class="theme-preview" style="background: linear-gradient(135deg, #ff2da8, #ff8ad4);"></div><div class="theme-name">Неоновая ночь</div></button>
-      <button class="theme-card" data-theme="violet"><div class="theme-preview" style="background: linear-gradient(135deg, #a855f7, #d8b4fe);"></div><div class="theme-name">Аметист</div></button>
-      <button class="theme-card" data-theme="sunset"><div class="theme-preview" style="background: linear-gradient(135deg, #ff7a45, #ffb088);"></div><div class="theme-name">Закат</div></button>
-      <button class="theme-card" data-theme="sakura"><div class="theme-preview" style="background: linear-gradient(135deg, #ff9ec7, #ffd6e8);"></div><div class="theme-name">Сакура</div></button>
+              <button class="theme-card" data-theme="sakura"><div class="theme-preview" style="background:linear-gradient(135deg,#11080d,#ff75a0,#ffb7c5)"></div><div class="theme-name">Сакура 🌸</div></button>
+          <button class="theme-card active" data-theme="green"><div class="theme-preview" style="background:linear-gradient(135deg,#050c09,#00f5a0,#00d9f5)"></div><div class="theme-name">Изумрудный лес</div></button>
+          <button class="theme-card" data-theme="space"><div class="theme-preview" style="background:linear-gradient(135deg,#070510,#c084fc,#f472b6)"></div><div class="theme-name">Космос ✨</div></button>
+          <button class="theme-card" data-theme="snow"><div class="theme-preview" style="background:linear-gradient(135deg,#060b12,#7dd3fc,#e0f2fe)"></div><div class="theme-name">Снегопад ❄️</div></button>
+          <button class="theme-card" data-theme="rain"><div class="theme-preview" style="background:linear-gradient(135deg,#050811,#60a5fa,#818cf8)"></div><div class="theme-name">Дождь 🌧️</div></button>
+
     </div>
   </div>
 </div>
@@ -1003,12 +1015,62 @@ body.splash-active { overflow:hidden; }
     wave.innerHTML = '<span></span>'.repeat(9);
     hero.after(wave);
     setInterval(() => {
-      const playing = typeof isPlaying !== 'undefined' && isPlaying;
+            const playing = !document.getElementById('audio').paused;
+
       coverWrap.classList.toggle('playing', playing);
       wave.classList.toggle('active', playing);
     }, 300);
   }
+})();(function() {
+  const layer = document.createElement('div');
+  layer.id = 'weatherLayer';
+  document.body.prepend(layer);
+  let lastTheme = '';
+  function spawnParticles(t) {
+    layer.innerHTML = '';
+    const count = t === 'rain' ? 32 : (t === 'space' ? 28 : 20);
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      const left = Math.random() * 100;
+      const delay = (Math.random() * 6).toFixed(2);
+      if (t === 'sakura') {
+        el.className = 'w-petal';
+        el.style.cssText = `left:${left}%;animation-duration:${(6 + Math.random()*5).toFixed(1)}s;animation-delay:-${delay}s;transform:scale(${0.7 + Math.random()*0.6})`;
+      } else if (t === 'snow') {
+        const sz = (3 + Math.random()*4).toFixed(1);
+        el.className = 'w-snow';
+        el.style.cssText = `left:${left}%;width:${sz}px;height:${sz}px;opacity:${(0.4 + Math.random()*0.5).toFixed(2)};animation-duration:${(5 + Math.random()*5).toFixed(1)}s;animation-delay:-${delay}s`;
+      } else if (t === 'rain') {
+        el.className = 'w-rain';
+        el.style.cssText = `left:${left + 10}%;animation-duration:${(0.7 + Math.random()*0.5).toFixed(2)}s;animation-delay:-${delay}s`;
+      } else if (t === 'space') {
+        if (i < 23) {
+          const sz = (1.5 + Math.random()*2).toFixed(1);
+          el.className = 'w-star';
+          el.style.cssText = `left:${left}%;top:${Math.random()*90}%;width:${sz}px;height:${sz}px;animation-duration:${(2 + Math.random()*3).toFixed(1)}s;animation-delay:-${delay}s`;
+        } else {
+          el.className = 'w-meteor';
+          el.style.cssText = `left:${20 + Math.random()*80}%;top:${Math.random()*30}%;animation-duration:${(4 + Math.random()*4).toFixed(1)}s;animation-delay:-${delay}s`;
+        }
+      } else {
+        const sz = (3 + Math.random()*3).toFixed(1);
+        el.className = 'w-firefly';
+        el.style.cssText = `left:${left}%;top:${15 + Math.random()*75}%;width:${sz}px;height:${sz}px;animation-duration:${(4 + Math.random()*4).toFixed(1)}s;animation-delay:-${delay}s`;
+      }
+      layer.appendChild(el);
+    }
+  }
+  setInterval(() => {
+    const t = document.documentElement.getAttribute('data-theme') || 'green';
+    if (t === lastTheme) return;
+    const isFirst = !lastTheme;
+    lastTheme = t;
+    if (isFirst) { spawnParticles(t); return; }
+    layer.style.opacity = '0';
+    setTimeout(() => { spawnParticles(t); layer.style.opacity = '1'; }, 350);
+  }, 300);
 })();
+
 </script>
 </body>
 </html>
