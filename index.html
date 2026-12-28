@@ -1097,11 +1097,29 @@ const lyPatch = document.createElement('style');
       },
       set(v) { desc.set.call(this, v); }
     });
-  }  const savedT = localStorage.getItem('bm_theme');
-  if (savedT) document.documentElement.setAttribute('data-theme', savedT);
+  }  let realTheme = localStorage.getItem('bm_real_theme') || localStorage.getItem('bm_theme') || 'green';
+  function forceTheme(t) {
+    if (!t || t === 'blue') t = realTheme;
+    realTheme = t;
+    localStorage.setItem('bm_real_theme', t);
+    localStorage.setItem('bm_theme', t);
+    if (document.documentElement.getAttribute('data-theme') !== t) document.documentElement.setAttribute('data-theme', t);
+    if (document.body.getAttribute('data-theme') !== t) document.body.setAttribute('data-theme', t);
+    document.querySelectorAll('.theme-card').forEach(c => c.classList.toggle('active', c.getAttribute('data-theme') === t));
+    const card = document.querySelector(`.theme-card[data-theme="${t}"]`);
+    if (card) card.click();
+  }
+  setTimeout(() => forceTheme(realTheme), 50);
+  new MutationObserver(() => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    if (cur && cur !== realTheme) forceTheme(realTheme);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   document.addEventListener('click', (e) => {
     const card = e.target.closest('.theme-card[data-theme]');
-    if (card) { const t = card.getAttribute('data-theme'); setTimeout(() => { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('bm_theme', t); }, 15); }
+    if (card) {
+      const t = card.getAttribute('data-theme');
+      if (t !== realTheme) setTimeout(() => forceTheme(t), 10);
+    }
   });
 
 </script>
