@@ -278,7 +278,54 @@ body.splash-active { overflow:hidden; }
 .theme-preview { width: 100%; height: 54px; border-radius: var(--radius-sm); }
 .theme-name { font-size: 13px; font-weight: 700; text-align: center; color: var(--text); }
 .theme-card.active .theme-name { color: var(--accent); }
-::-webkit-scrollbar { width: 0; }
+::-webkit-scrollbar { width: 0; }.vinyl-aura {
+  position: relative;
+}
+.vinyl-aura::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 30px;
+  background: conic-gradient(from 0deg, var(--accent), transparent 35%, var(--accent-2) 65%, transparent 85%, var(--accent));
+  filter: blur(22px);
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.6s ease;
+  animation: auraSpin 7s linear infinite;
+}
+.vinyl-aura.playing::before { opacity: 0.55; }
+@keyframes auraSpin { to { transform: rotate(360deg); } }
+
+.live-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  margin: 4px 0 14px;
+}
+.live-wave span {
+  width: 3.5px;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--gradient-main);
+  box-shadow: 0 0 10px var(--accent-glow);
+  transition: height 0.25s ease;
+}
+.live-wave.active span { animation: waveDance 1.1s ease-in-out infinite; }
+.live-wave span:nth-child(1) { animation-delay: 0.0s; }
+.live-wave span:nth-child(2) { animation-delay: 0.15s; }
+.live-wave span:nth-child(3) { animation-delay: 0.3s; }
+.live-wave span:nth-child(4) { animation-delay: 0.45s; }
+.live-wave span:nth-child(5) { animation-delay: 0.2s; }
+.live-wave span:nth-child(6) { animation-delay: 0.35s; }
+.live-wave span:nth-child(7) { animation-delay: 0.1s; }
+.live-wave span:nth-child(8) { animation-delay: 0.4s; }
+.live-wave span:nth-child(9) { animation-delay: 0.25s; }
+@keyframes waveDance {
+  0%, 100% { height: 6px; opacity: 0.45; }
+  50% { height: 24px; opacity: 1; }
+}
 </style>
 </head>
 <body>
@@ -341,7 +388,10 @@ body.splash-active { overflow:hidden; }
   <div class="lyrics-header">
     <button class="lyrics-close" id="lyricsClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     <div class="lyrics-title" id="lyricsTitle">Текст песни</div>
-    <div class="lyrics-spacer"></div>
+    <div style="display:flex;gap:6px;align-items:center">
+  <button onclick="window.lyricOffset=(window.lyricOffset||0)-0.5" style="background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--accent);border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700">-0.5с</button>
+  <button onclick="window.lyricOffset=(window.lyricOffset||0)+0.5" style="background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--accent);border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700">+0.5с</button>
+    </div>
   </div>
   <div class="lyrics-scroll" id="lyricsScroll"></div>
 </div>
@@ -887,7 +937,8 @@ body.splash-active { overflow:hidden; }
 
   function updateLyricsSync() {
     if (!lyricsVisible || lyricLines.length === 0 || !audio.duration) return;
-    const t = audio.currentTime + 0.25
+    const t = audio.currentTime + (window.lyricOffset || 0);
+
     
     let activeIdx = -1;
     for (let i = 0; i < lyricLines.length; i++) { if (lyricLines[i].time <= t + 0.15) activeIdx = i; else break; }
@@ -942,6 +993,21 @@ body.splash-active { overflow:hidden; }
 
   runSplash();
   searchTracks('top hits music 2026', 'Популярное сейчас');
+})();(function() {
+  const coverWrap = document.querySelector('.track-page-cover-wrap');
+  const hero = document.querySelector('.track-page-hero');
+  if (coverWrap && hero) {
+    coverWrap.classList.add('vinyl-aura');
+    const wave = document.createElement('div');
+    wave.className = 'live-wave';
+    wave.innerHTML = '<span></span>'.repeat(9);
+    hero.after(wave);
+    setInterval(() => {
+      const playing = typeof isPlaying !== 'undefined' && isPlaying;
+      coverWrap.classList.toggle('playing', playing);
+      wave.classList.toggle('active', playing);
+    }, 300);
+  }
 })();
 </script>
 </body>
