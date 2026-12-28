@@ -3,7 +3,8 @@ from pathlib import Path
 from aiohttp import web
 
 YDL_S = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "noplaylist": True, "socket_timeout": 20}
-YDL_A = {"quiet": True, "no_warnings": True, "format": "bestaudio[ext=m4a]/bestaudio/best", "noplaylist": True, "socket_timeout": 20}
+YDL_A = {"quiet": True, "no_warnings": True, "format": "bestaudio[ext=m4a]/bestaudio/best", "noplaylist": True, "socket_timeout": 20, "extractor_args": {"youtube": {"player_client": ["android", "web"]}}}
+
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "*"}
 SC, AC = {}, {}
 IMG_HOST = "https://" + chr(105) + ".ytimg.com"
