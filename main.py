@@ -3,8 +3,8 @@ from pathlib import Path
 from aiohttp import web
 
 YDL_S = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "noplaylist": True, "socket_timeout": 20}
-YDL_A = {"quiet": True, "no_warnings": True, "format": "bestaudio[ext=m4a]/bestaudio/best", "noplaylist": True, "socket_timeout": 15, "extractor_args": {"youtube": {"player_client": ["ios", "android_vr", "web"]}}}
-YDL_SC = {"quiet": True, "no_warnings": True, "format": "bestaudio/best", "noplaylist": True, "socket_timeout": 15}
+YDL_A = {"quiet": True, "no_warnings": True, "format": "bestaudio[ext=m4a][protocol^=http]/bestaudio[protocol^=http]", "noplaylist": True, "socket_timeout": 12, "extractor_args": {"youtube": {"player_client": ["ios", "android_vr"]}}}
+YDL_SC = {"quiet": True, "no_warnings": True, "format": "bestaudio[protocol^=http]/best[protocol^=http]", "noplaylist": True, "socket_timeout": 15}
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "*"}
 SC, AC, META = {}, {}, {}
 IMG_HOST = "https://" + chr(105) + ".ytimg.com"
@@ -26,7 +26,7 @@ def get_audio(vid, title=""):
     try:
         with yt_dlp.YoutubeDL(YDL_A) as y:
             i = y.extract_info(u, download=False)
-            if i and i.get("url"):
+            if i and i.get("url") and "m3u8" not in i.get("url", ""):
                 return (i.get("url"), "audio/mp4" if i.get("ext") == "m4a" else "audio/webm")
     except Exception:
         pass
@@ -35,7 +35,7 @@ def get_audio(vid, title=""):
         with yt_dlp.YoutubeDL(YDL_SC) as y:
             i = y.extract_info(f"scsearch1:{q}", download=False)
             entries = i.get("entries") or []
-            if entries and entries[0].get("url"):
+            if entries and entries[0].get("url") and "m3u8" not in entries[0].get("url", ""):
                 return (entries[0]["url"], "audio/mpeg")
     except Exception:
         pass
@@ -62,15 +62,16 @@ async def img(req):
 async def stream(req):
     vid = req.match_info.get("video_id", "")
     title = req.query.get("title", "")
-    resp = web.StreamResponse(status=200, headers={**CORS, "Content-Type": "audio/mp4", "Cache-Control": "no-cache"})
+    if vid in AC and time.time() - AC[vid][0] < 1800:
+        url, mime = AC[vid][1]
+    else:
+        url, mime = await asyncio.get_event_loop().run_in_executor(None, get_audio, vid, title)
+        if url: AC[vid] = (time.time(), (url, mime))
+    if not url:
+        return web.Response(status=404, headers=CORS)
+    resp = web.StreamResponse(status=200, headers={**CORS, "Content-Type": mime or "audio/mpeg", "Cache-Control": "no-cache"})
     try:
         await resp.prepare(req)
-        if vid in AC and time.time() - AC[vid][0] < 1800:
-            url, _ = AC[vid][1]
-        else:
-            url, mime = await asyncio.get_event_loop().run_in_executor(None, get_audio, vid, title)
-            if url: AC[vid] = (time.time(), (url, mime))
-        if not url: return resp
         h = {"User-Agent": "Mozilla/5.0"}
         async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as c:
             async with c.stream("GET", url, headers=h) as up:
