@@ -40,13 +40,13 @@
     #weatherLayer { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; transition:opacity 0.55s ease; }
     .w-petal { position:absolute; top:-20px; width:11px; height:7px; border-radius:10px 0 10px 0; background:linear-gradient(135deg,#ffb7c5,#ff75a0); opacity:0.78; will-change:transform; animation:petalFall linear infinite; }
     @keyframes petalFall { 0%{transform:translate3d(0,-20px,0) rotate(0deg);} 50%{transform:translate3d(32px,50vh,0) rotate(180deg);} 100%{transform:translate3d(-14px,105vh,0) rotate(360deg);} }
-    .w-snow { position:absolute; top:-15px; border-radius:50%; background:#e0f2fe; box-shadow:0 0 6px rgba(224,242,254,0.7); will-change:transform; animation:snowFall linear infinite; }
+    .w-snow { position:absolute; top:-15px; border-radius:50%; background:#ffffff; box-shadow:0 0 8px rgba(255,255,255,0.85); will-change:transform; animation:snowFall linear infinite; }
     @keyframes snowFall { 0%{transform:translate3d(0,-15px,0);} 50%{transform:translate3d(18px,50vh,0);} 100%{transform:translate3d(-12px,105vh,0);} }
     .w-rain { position:absolute; top:-40px; width:1.5px; height:26px; background:linear-gradient(to bottom,transparent,#60a5fa); opacity:0.55; will-change:transform; animation:rainFall linear infinite; }
-    @keyframes rainFall { 0%{transform:translate3d(0,-40px,0) rotate(12deg);} 100%{transform:translate3d(-55px,105vh,0) rotate(12deg);} }
+    @keyframes rainFall { 0%{transform:translate3d(0,-40px,0) rotate(position);} 100%{transform:translate3d(-55px,105vh,0) rotate(12deg);} }
     .w-star { position:absolute; border-radius:50%; background:#fff; animation:starTwinkle ease-in-out infinite; }
     @keyframes starTwinkle { 0%,100%{opacity:0.15;transform:scale(0.8);} 50%{opacity:0.95;transform:scale(1.25);} }
-    .w-meteor { position:absolute; top:-20px; width:2px; height:55px; background:linear-gradient(to bottom,transparent,#f472b6,#fff); border-radius:2px; opacity:0; will-change:transform,opacity; animation:meteorFall linear infinite; }
+    .w-meteor { position:absolute; top:-20px; width:2px; height:55px; background:linear-gradient(to bottom,transparent,rgba(255,255,255,0.5),#ffffff); border-radius:2px; opacity:0; will-change:transform,opacity; animation:meteorFall linear infinite; }
     @keyframes meteorFall { 0%{transform:translate3d(0,0,0) rotate(35deg);opacity:0;} 10%{opacity:1;} 45%{transform:translate3d(-260px,380px,0) rotate(35deg);opacity:0;} 100%{opacity:0;} }
     .w-firefly { position:absolute; border-radius:50%; background:#00f5a0; box-shadow:0 0 8px #00f5a0; will-change:transform,opacity; animation:fireflyFloat ease-in-out infinite; }
     @keyframes fireflyFloat { 0%,100%{transform:translate3d(0,0,0);opacity:0.15;} 50%{transform:translate3d(20px,-35px,0);opacity:0.75;} }
