@@ -14,11 +14,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Init Capacitor & Android
         run: |
@@ -34,7 +34,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
           keytool -genkey -v -keystore release.keystore -alias bloom -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=BloomMusik, OU=Dev, O=Bloom, L=City, S=State, C=RU"
-          $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks release.keystore --ks-pass pass:123456 --out ../BloomMusik.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
+          $APKSIGNER sign --ks release.keystore --ks-pass pass:123456 --out ../BloomMusik.apk app/build/outputs/apk/release/app-release-unsigned.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
