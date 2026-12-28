@@ -3,11 +3,10 @@
   "appName": "Bloom Musik",
   "webDir": "www",
   "server": {
-   
-.   "cleartext": true
+    "url": "https://onrender.com",
+    "cleartext": true
   },
   "android": {
     "backgroundColor": "#07070c"
   }
 }
-
