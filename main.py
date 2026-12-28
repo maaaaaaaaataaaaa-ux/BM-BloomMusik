@@ -21,7 +21,7 @@ def get_search(q):
                 res.append(item)
         return res
 
-def get_audio(vid):
+def get_audio(vid, title=""):
     u = "https://youtube.com" + "/watch?v=" + vid
     try:
         with yt_dlp.YoutubeDL(YDL_A) as y:
@@ -30,10 +30,10 @@ def get_audio(vid):
                 return (i.get("url"), "audio/mp4" if i.get("ext") == "m4a" else "audio/webm")
     except Exception:
         pass
-    title = META.get(vid, {}).get("title") or vid
+    q = title or META.get(vid, {}).get("title") or vid
     try:
         with yt_dlp.YoutubeDL(YDL_SC) as y:
-            i = y.extract_info(f"scsearch1:{title}", download=False)
+            i = y.extract_info(f"scsearch1:{q}", download=False)
             entries = i.get("entries") or []
             if entries and entries[0].get("url"):
                 return (entries[0]["url"], "audio/mpeg")
@@ -61,13 +61,14 @@ async def img(req):
 
 async def stream(req):
     vid = req.match_info.get("video_id", "")
+    title = req.query.get("title", "")
     resp = web.StreamResponse(status=200, headers={**CORS, "Content-Type": "audio/mp4", "Cache-Control": "no-cache"})
     try:
         await resp.prepare(req)
         if vid in AC and time.time() - AC[vid][0] < 1800:
             url, _ = AC[vid][1]
         else:
-            url, mime = await asyncio.get_event_loop().run_in_executor(None, get_audio, vid)
+            url, mime = await asyncio.get_event_loop().run_in_executor(None, get_audio, vid, title)
             if url: AC[vid] = (time.time(), (url, mime))
         if not url: return resp
         h = {"User-Agent": "Mozilla/5.0"}
@@ -93,7 +94,6 @@ async def lyrics(req):
 async def index(req):
     p = Path(__file__).parent / "index.html"
     return web.FileResponse(p) if p.exists() else web.Response(text="No index.html", status=404)
-
 
 app = web.Application()
 app.router.add_get("/", index)
