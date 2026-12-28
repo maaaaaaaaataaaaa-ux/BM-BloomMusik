@@ -1061,9 +1061,8 @@ body.splash-active { overflow:hidden; }
     }
   }
   setInterval(() => {
-      const acc = getComputedStyle(document.body).getPropertyValue('--accent').trim().toLowerCase();
-    const t = acc.includes('ff75a0') ? 'sakura' : acc.includes('c084fc') ? 'space' : acc.includes('7dd3fc') ? 'snow' : acc.includes('60a5fa') ? 'rain' : 'green';
-
+   const t = document.querySelector('.theme-card.active')?.dataset.theme || 'green';   
+    
     if (t === lastTheme) return;
 
     if (t === lastTheme) return;
