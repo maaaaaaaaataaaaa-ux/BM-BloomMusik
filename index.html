@@ -1060,17 +1060,17 @@ body.splash-active { overflow:hidden; }
       layer.appendChild(el);
     }
   }
- let currentWeatherTheme = localStorage.getItem('bm_real_theme') || localStorage.getItem('bm_theme') || 'green';
+ let currentWeatherTheme = localStorage.getItem('bm_real_theme') || localStorage.getItem('bm_theme') || 'sakura';
   function switchWeather(t) {
     if (!t || t === lastTheme) return;
-    localStorage.setItem('bm_weather_theme', t);
+    localStorage.setItem('bm_real_theme', t);
     const isFirst = !lastTheme;
     lastTheme = t;
     if (isFirst) { spawnParticles(t); return; }
     layer.style.opacity = '0';
     setTimeout(() => { spawnParticles(t); layer.style.opacity = '1'; }, 350);
   }
-  switchWeather(currentWeatherTheme);
+  setTimeout(() => switchWeather(localStorage.getItem('bm_real_theme') || localStorage.getItem('bm_theme') || 'sakura'), 120);
   document.addEventListener('click', (e) => {
     const card = e.target.closest('.theme-card[data-theme]');
     if (card) switchWeather(card.getAttribute('data-theme'));
