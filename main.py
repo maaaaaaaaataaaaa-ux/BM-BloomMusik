@@ -2,43 +2,46 @@ import asyncio, time, httpx, yt_dlp
 from pathlib import Path
 from aiohttp import web
 
-YDL_S = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "noplaylist": True, "socket_timeout": 20}
-YDL_A = {"quiet": True, "no_warnings": True, "format": "bestaudio[ext=m4a][protocol^=http]/bestaudio[protocol^=http]", "noplaylist": True, "socket_timeout": 12, "extractor_args": {"youtube": {"player_client": ["ios", "android_vr"]}}}
-YDL_SC = {"quiet": True, "no_warnings": True, "format": "bestaudio[protocol^=http]/best[protocol^=http]", "noplaylist": True, "socket_timeout": 15}
+YDL_SC_SEARCH = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "noplaylist": True, "socket_timeout": 15}
+YDL_SC_AUDIO = {"quiet": True, "no_warnings": True, "format": "http_mp3_128/bestaudio[ext=mp3]/bestaudio/best", "noplaylist": True, "socket_timeout": 15}
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "*"}
-SC, AC, META = {}, {}, {}
-IMG_HOST = "https://" + chr(105) + ".ytimg.com"
+SC, AC, THUMBS = {}, {}, {}
 
 def get_search(q):
-    with yt_dlp.YoutubeDL(YDL_S) as y:
-        info = y.extract_info(f"ytsearch6:{q}", download=False)
+    with yt_dlp.YoutubeDL(YDL_SC_SEARCH) as y:
+        info = y.extract_info(f"scsearch8:{q}", download=False)
         res = []
         for e in (info.get("entries") or []):
-            if e:
-                vid = e.get("id")
-                item = {"video_id": vid, "title": e.get("title") or "Track", "uploader": e.get("uploader") or "Artist", "duration": e.get("duration") or 0, "thumbnail": f"/img/{vid}" if vid else ""}
-                if vid: META[vid] = item
-                res.append(item)
+            if e and e.get("url"):
+                vid = str(e.get("id") or abs(hash(e["url"])))
+                th = e.get("thumbnail") or ""
+                if not th and e.get("thumbnails"):
+                    th = e["thumbnails"][-1].get("url", "")
+                THUMBS[vid] = (e["url"], th)
+                res.append({
+                    "video_id": vid,
+                    "title": e.get("title") or "Track",
+                    "uploader": e.get("uploader") or "Artist",
+                    "duration": e.get("duration") or 0,
+                    "thumbnail": f"/img/{vid}",
+                })
         return res
 
 def get_audio(vid, title=""):
-    u = "https://youtube.com" + "/watch?v=" + vid
-    try:
-        with yt_dlp.YoutubeDL(YDL_A) as y:
-            i = y.extract_info(u, download=False)
-            if i and i.get("url") and "m3u8" not in i.get("url", ""):
-                return (i.get("url"), "audio/mp4" if i.get("ext") == "m4a" else "audio/webm")
-    except Exception:
-        pass
-    q = title or META.get(vid, {}).get("title") or vid
-    try:
-        with yt_dlp.YoutubeDL(YDL_SC) as y:
-            i = y.extract_info(f"scsearch1:{q}", download=False)
+    track_url = THUMBS.get(vid, ("", ""))[0]
+    target = track_url if track_url else f"scsearch1:{title or vid}"
+    with yt_dlp.YoutubeDL(YDL_SC_AUDIO) as y:
+        i = y.extract_info(target, download=False)
+        if "entries" in i:
             entries = i.get("entries") or []
-            if entries and entries[0].get("url") and "m3u8" not in entries[0].get("url", ""):
-                return (entries[0]["url"], "audio/mpeg")
-    except Exception:
-        pass
+            i = entries[0] if entries else {}
+        for f in (i.get("formats") or []):
+            u = f.get("url", "")
+            if u and "m3u8" not in u and (f.get("ext") == "mp3" or "mp3" in f.get("format_id", "")):
+                return (u, "audio/mpeg")
+        u = i.get("url", "")
+        if u and "m3u8" not in u:
+            return (u, "audio/mpeg")
     return (None, None)
 
 async def search(req):
@@ -52,11 +55,12 @@ async def search(req):
 
 async def img(req):
     vid = req.match_info.get("video_id", "")
-    u = f"{IMG_HOST}/vi/{vid}/hqdefault.jpg"
-    async with httpx.AsyncClient(timeout=10.0) as c:
-        r = await c.get(u)
-        if r.status_code == 200:
-            return web.Response(body=r.content, content_type="image/jpeg", headers={**CORS, "Cache-Control": "max-age=86400"})
+    u = THUMBS.get(vid, ("", ""))[1]
+    if u:
+        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as c:
+            r = await c.get(u)
+            if r.status_code == 200:
+                return web.Response(body=r.content, content_type="image/jpeg", headers={**CORS, "Cache-Control": "max-age=86400"})
     return web.Response(status=404)
 
 async def stream(req):
