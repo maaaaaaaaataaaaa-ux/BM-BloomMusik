@@ -3,10 +3,10 @@ from pathlib import Path
 from aiohttp import web
 
 YDL_S = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "noplaylist": True, "socket_timeout": 20}
-YDL_A = {"quiet": True, "no_warnings": True, "format": "bestaudio[ext=m4a]/bestaudio/best", "noplaylist": True, "socket_timeout": 20, "extractor_args": {"youtube": {"player_client": ["android", "web"]}}}
-
+YDL_A = {"quiet": True, "no_warnings": True, "format": "bestaudio[ext=m4a]/bestaudio/best", "noplaylist": True, "socket_timeout": 15, "extractor_args": {"youtube": {"player_client": ["ios", "android_vr", "web"]}}}
+YDL_SC = {"quiet": True, "no_warnings": True, "format": "bestaudio/best", "noplaylist": True, "socket_timeout": 15}
 CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS", "Access-Control-Allow-Headers": "*"}
-SC, AC = {}, {}
+SC, AC, META = {}, {}, {}
 IMG_HOST = "https://" + chr(105) + ".ytimg.com"
 
 def get_search(q):
@@ -16,14 +16,30 @@ def get_search(q):
         for e in (info.get("entries") or []):
             if e:
                 vid = e.get("id")
-                res.append({"video_id": vid, "title": e.get("title") or "Track", "uploader": e.get("uploader") or "Artist", "duration": e.get("duration") or 0, "thumbnail": f"/img/{vid}" if vid else ""})
+                item = {"video_id": vid, "title": e.get("title") or "Track", "uploader": e.get("uploader") or "Artist", "duration": e.get("duration") or 0, "thumbnail": f"/img/{vid}" if vid else ""}
+                if vid: META[vid] = item
+                res.append(item)
         return res
 
 def get_audio(vid):
     u = "https://youtube.com" + "/watch?v=" + vid
-    with yt_dlp.YoutubeDL(YDL_A) as y:
-        i = y.extract_info(u, download=False)
-        return (i.get("url"), "audio/mp4" if i.get("ext") == "m4a" else "audio/webm")
+    try:
+        with yt_dlp.YoutubeDL(YDL_A) as y:
+            i = y.extract_info(u, download=False)
+            if i and i.get("url"):
+                return (i.get("url"), "audio/mp4" if i.get("ext") == "m4a" else "audio/webm")
+    except Exception:
+        pass
+    title = META.get(vid, {}).get("title") or vid
+    try:
+        with yt_dlp.YoutubeDL(YDL_SC) as y:
+            i = y.extract_info(f"scsearch1:{title}", download=False)
+            entries = i.get("entries") or []
+            if entries and entries[0].get("url"):
+                return (entries[0]["url"], "audio/mpeg")
+    except Exception:
+        pass
+    return (None, None)
 
 async def search(req):
     q = req.query.get("q", "").strip()
@@ -54,8 +70,8 @@ async def stream(req):
             url, mime = await asyncio.get_event_loop().run_in_executor(None, get_audio, vid)
             if url: AC[vid] = (time.time(), (url, mime))
         if not url: return resp
-        h = {"User-Agent": "Mozilla/5.0", "Referer": "https://youtube.com" + "/"}
-        async with httpx.AsyncClient(timeout=30.0) as c:
+        h = {"User-Agent": "Mozilla/5.0"}
+        async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as c:
             async with c.stream("GET", url, headers=h) as up:
                 async for chunk in up.aiter_bytes(65536):
                     await resp.write(chunk)
@@ -75,7 +91,9 @@ async def lyrics(req):
     return web.json_response({"found": False}, headers=CORS)
 
 async def index(req):
-    return web.Response(text=(Path(__file__).parent / "index.html").read_text(encoding="utf-8"), content_type="text/html")
+    p = Path(__file__).parent / "index.html"
+    if p.exists(): return web.Response(text=p.read_text(encoding="utf-8"), content_type="text/html")
+    return web.Response(text="Bloom Musik API OK")
 
 app = web.Application()
 app.router.add_get("/", index)
