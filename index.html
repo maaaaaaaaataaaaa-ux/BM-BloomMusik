@@ -99,7 +99,7 @@ body.splash-active { overflow:hidden; }
 .section-head { display: flex; align-items: center; gap: 10px; padding: 20px 18px 10px; position: relative; z-index: 2; }
 .section-head::before { content: ''; width: 4px; height: 18px; border-radius: 2px; background: var(--gradient-main); box-shadow: 0 0 12px var(--accent-glow); }
 .section-title { font-size: 17px; font-weight: 800; }
-.track-list { padding: 0 10px; position: relative; z-index: 2; }
+.track-list { padding: 0 10px 180px; position: relative; z-index: 2; }
 .track-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: var(--radius-md); cursor: pointer; margin-bottom: 6px; border: 1px solid transparent; }
 .track-item.active { background: var(--accent-glow-soft); border-color: var(--accent); }
 .track-thumb-wrap { position: relative; flex-shrink: 0; width: 56px; height: 56px; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-solid); }
@@ -760,7 +760,7 @@ body.splash-active { overflow:hidden; }
       if (!info.ok || !info.url) throw new Error('No stream');
       const fullUrl = API_BASE + info.url;
       if (info.kind === 'hls' && window.Hls && Hls.isSupported()) {
-        hls = new Hls();
+        hls = new Hls({ maxBufferLength: 180, maxMaxBufferLength: 300 });
         hls.loadSource(fullUrl);
         hls.attachMedia(audio);
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -911,12 +911,25 @@ body.splash-active { overflow:hidden; }
   function openLyrics(track) { const target = track || currentTrack; if (!target) return; lyricsVisible = true; lyricsPanel.classList.add('visible'); loadLyrics(target); }
   lyricsClose.addEventListener('click', () => { lyricsVisible = false; lyricsPanel.classList.remove('visible'); });
   lyricsBtn.addEventListener('click', () => lyricsVisible ? (lyricsVisible = false, lyricsPanel.classList.remove('visible')) : openLyrics());
-
   function updateMediaSession(track) {
-    if (!('mediaSession' in navigator)) return;
-    navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.uploader, album: 'Bloom Musik', artwork: [{ src: thumbUrl(track.video_id), sizes: '512x512', type: 'image/jpeg' }] });
-    try { navigator.mediaSession.setActionHandler('play', () => audio.play()); navigator.mediaSession.setActionHandler('pause', () => audio.pause()); navigator.mediaSession.setActionHandler('previoustrack', prevTrack); navigator.mediaSession.setActionHandler('nexttrack', nextTrack); } catch (e) {}
+    if (!('mediaSession' in navigator) || !track) return;
+    const fullImg = 'https://bm-bloommusik.' + 'onrender.com' + thumbUrl(track.video_id);
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title,
+      artist: track.uploader,
+      album: 'Bloom Musik',
+      artwork: [{ src: fullImg, sizes: '512x512', type: 'image/jpeg' }]
+    });
+    navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    try {
+      navigator.mediaSession.setActionHandler('play', () => togglePlay());
+      navigator.mediaSession.setActionHandler('pause', () => togglePlay());
+      navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack());
+      navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
+    } catch (e) {}
   }
+
+  
 
   searchInput.addEventListener('input', (e) => { clearTimeout(searchTimeout); const q = e.target.value.trim(); searchClear.classList.toggle('visible', q.length > 0); if (q.length < 2) return; searchTimeout = setTimeout(() => searchTracks(q), 500); });
   searchClear.addEventListener('click', () => { searchInput.value = ''; searchClear.classList.remove('visible'); searchTracks('top hits music 2026', 'Популярное сейчас'); });
