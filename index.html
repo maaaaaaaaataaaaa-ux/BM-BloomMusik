@@ -723,7 +723,7 @@ body.splash-active { overflow:hidden; }
     highlightActiveCards();
     syncTrackPageUI();
 
-    audio.src = `${API_BASE}/stream/${encodeURIComponent(track.video_id)}`;
+    audio.src = `${API_BASE}/stream/${encodeURIComponent(track.video_id)}?title=${encodeURIComponent(track.title)}`;
     audio.load();
     audio.play().then(() => { isPlaying = true; syncPlayState(); updateMediaSession(track); }).catch(() => { isPlaying = false; syncPlayState(); });
     if (lyricsVisible) loadLyrics(track);
