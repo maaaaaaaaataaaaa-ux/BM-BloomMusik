@@ -1061,7 +1061,9 @@ body.splash-active { overflow:hidden; }
     }
   }
   setInterval(() => {
-        const t = document.body.getAttribute('data-theme') || 'green';
+      const acc = getComputedStyle(document.body).getPropertyValue('--accent').trim().toLowerCase();
+    const t = acc.includes('ff75a0') ? 'sakura' : acc.includes('c084fc') ? 'space' : acc.includes('7dd3fc') ? 'snow' : acc.includes('60a5fa') ? 'rain' : 'green';
+
     if (t === lastTheme) return;
 
     if (t === lastTheme) return;
@@ -1076,6 +1078,8 @@ body.splash-active { overflow:hidden; }
   perf.textContent = `.lyric-line,.lyric-line.past,.lyric-line.active .lyric-word.sung{filter:none!important;will-change:transform,opacity}.lyric-line.active .lyric-word.sung{text-shadow:0 0 16px var(--accent-glow)}.vinyl-aura::before{display:none!important}.vinyl-aura{transition:transform .5s ease,box-shadow .5s ease;border-radius:22px}.vinyl-aura.playing{transform:scale(1.025);box-shadow:0 16px 40px -8px var(--accent-glow),0 0 22px var(--accent-glow)}.live-wave span{height:18px!important;transform:scaleY(.28);will-change:transform}@keyframes waveDance{0%,100%{transform:scaleY(.28)}50%{transform:scaleY(1)}}`;
   document.head.appendChild(perf);
   perf.textContent += `#weatherLayer{z-index:9999!important}`;
+  perf.textContent += `body:not(.audio-playing) .track-item span,body:not(.audio-playing) [class*="eq"] span,body:not(.audio-playing) [class*="bar"] span{animation-play-state:paused!important}`;
+  setInterval(() => document.body.classList.toggle('audio-playing', !document.getElementById('audio').paused), 250);
 
 </script>
 </body>
