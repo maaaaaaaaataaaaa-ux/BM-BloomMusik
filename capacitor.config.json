@@ -3,7 +3,8 @@
   "appName": "Bloom Musik",
   "webDir": "www",
   "server": {
-    "url": "https://onrender.com",
+    "url": ‎"https://bm-bloommusik.onrender.com",
+   
     "cleartext": true
   },
   "android": {
