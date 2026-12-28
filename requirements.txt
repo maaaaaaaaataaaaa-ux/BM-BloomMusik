@@ -1,0 +1,3 @@
+aiohttp
+yt-dlp
+httpx
