@@ -1060,7 +1060,7 @@ body.splash-active { overflow:hidden; }
       layer.appendChild(el);
     }
   }
- let currentWeatherTheme = localStorage.getItem('bm_theme') || document.documentElement.getAttribute('data-theme') || 'green';
+ let currentWeatherTheme = localStorage.getItem('bm_real_theme') || localStorage.getItem('bm_theme') || 'green';
   function switchWeather(t) {
     if (!t || t === lastTheme) return;
     localStorage.setItem('bm_weather_theme', t);
