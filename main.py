@@ -92,8 +92,8 @@ async def lyrics(req):
 
 async def index(req):
     p = Path(__file__).parent / "index.html"
-    if p.exists(): return web.Response(text=p.read_text(encoding="utf-8"), content_type="text/html")
-    return web.Response(text="Bloom Musik API OK")
+    return web.FileResponse(p) if p.exists() else web.Response(text="No index.html", status=404)
+
 
 app = web.Application()
 app.router.add_get("/", index)
