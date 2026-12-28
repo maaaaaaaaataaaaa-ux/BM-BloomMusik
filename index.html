@@ -430,7 +430,7 @@ body.splash-active { overflow:hidden; }
 </nav>
 
 <audio id="audio" preload="metadata"></audio>
-
+<script>document.write('<script src="https://cdn.jsdelivr.' + 'net/npm/hls.js@latest"><\/script>')</script>
 <script>
 (function() {
   'use strict';
@@ -710,8 +710,8 @@ body.splash-active { overflow:hidden; }
       el.classList.toggle('active', currentTrack && currentTrack.video_id === id);
     });
   }
-
-  function playTrack(track) {
+  let hls = null;
+  async function playTrack(track) {
     if (!track || !track.video_id) return;
     currentTrack = track;
     addToHistory(track);
@@ -723,11 +723,33 @@ body.splash-active { overflow:hidden; }
     highlightActiveCards();
     syncTrackPageUI();
 
-    audio.src = `${API_BASE}/stream/${encodeURIComponent(track.video_id)}?title=${encodeURIComponent(track.title)}`;
-    audio.load();
-    audio.play().then(() => { isPlaying = true; syncPlayState(); updateMediaSession(track); }).catch(() => { isPlaying = false; syncPlayState(); });
+    if (hls) { hls.destroy(); hls = null; }
+    audio.pause();
+
+    try {
+      const r = await fetch(`${API_BASE}/api/track/${encodeURIComponent(track.video_id)}?title=${encodeURIComponent(track.title)}`);
+      const info = await r.json();
+      if (!info.ok || !info.url) throw new Error('No stream');
+      const fullUrl = API_BASE + info.url;
+      if (info.kind === 'hls' && window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(fullUrl);
+        hls.attachMedia(audio);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          audio.play().then(() => { isPlaying = true; syncPlayState(); updateMediaSession(track); }).catch(() => {});
+        });
+      } else {
+        audio.src = fullUrl;
+        audio.play().then(() => { isPlaying = true; syncPlayState(); updateMediaSession(track); }).catch(() => {});
+      }
+    } catch (e) {
+      isPlaying = false;
+      syncPlayState();
+    }
     if (lyricsVisible) loadLyrics(track);
   }
+
+  
 
   function syncPlayState() { playIcon.innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY; syncTrackPageUI(); }
   function syncTrackPageUI() {
