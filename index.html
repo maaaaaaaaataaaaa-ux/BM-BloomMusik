@@ -1097,7 +1097,13 @@ const lyPatch = document.createElement('style');
       },
       set(v) { desc.set.call(this, v); }
     });
-  }
+  }  const savedT = localStorage.getItem('bm_theme');
+  if (savedT) document.documentElement.setAttribute('data-theme', savedT);
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.theme-card[data-theme]');
+    if (card) { const t = card.getAttribute('data-theme'); setTimeout(() => { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('bm_theme', t); }, 15); }
+  });
+
 </script>
 </body>
 </html>
