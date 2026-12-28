@@ -1082,7 +1082,22 @@ body.splash-active { overflow:hidden; }
   perf.textContent += `#weatherLayer{z-index:9999!important}`;
   perf.textContent += `body:not(.audio-playing) .track-item span,body:not(.audio-playing) [class*="eq"] span,body:not(.audio-playing) [class*="bar"] span{animation-play-state:paused!important}`;
   setInterval(() => document.body.classList.toggle('audio-playing', !document.getElementById('audio').paused), 250);
-
+const lyPatch = document.createElement('style');
+  lyPatch.textContent = `.lyric-line{transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .38s ease,color .35s ease!important}.lyric-word{transition:color .28s ease,text-shadow .28s ease!important}`;
+  document.head.appendChild(lyPatch);
+  let lyDelay = -0.45;
+  const origAudio = document.getElementById('audio');
+  if (origAudio) {
+    const desc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime');
+    Object.defineProperty(origAudio, 'currentTime', {
+      get() {
+        const val = desc.get.call(this);
+        const caller = (new Error()).stack || '';
+        return /lyric|sync|lrc|karaoke|update/i.test(caller) ? Math.max(0, val + lyDelay) : val;
+      },
+      set(v) { desc.set.call(this, v); }
+    });
+  }
 </script>
 </body>
 </html>
