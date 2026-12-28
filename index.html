@@ -430,7 +430,8 @@ body.splash-active { overflow:hidden; }
 </nav>
 
 <audio id="audio" preload="metadata"></audio>
-<script>document.write('<script src="https://cdn.jsdelivr.' + 'net/npm/hls.js@latest"><\/script>')</script>
+<script>var s=document.createElement('script');s.src='https://cdn.jsdelivr.'+'net/npm/hls.js@1';document.head.appendChild(s);</script>
+
 <script>
 (function() {
   'use strict';
